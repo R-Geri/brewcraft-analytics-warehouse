@@ -1,0 +1,11 @@
+{"event_id": "ev_101", "event_type": "page_view", "user_id": "u_01", "payload": {"path": "/home"}}
+{"event_id": "ev_102", "event_type": "purchase", "user_id": "u_01", "payload": {"sku": "SAGE-BARISTA", "price": 899.99}}
+{"event_id": "ev_103", "event_type": "purchase", "user_id": "u_02", "payload": {"sku": "SAGE-ACC", "price": 45}}
+{"event_id": "ev_104", "event_type": "discount", "user_id": "u_02", "payload": {"code": "ROAST10", "price": -10.00}}
+{"event_id": "ev_105", "event_type": "purchase", "user_id": "u_03", "payload": {"sku": "SAGE-DESCALER", "price": null}}
+{"event_id": "ev_106", "event_type": "purchase", "user_id": "u_04", "payload": {"sku": "SAGE-SAMPLE", "price": ""}}
+{"event_id": "ev_107", "event_type": "purchase", "user_id": "u_05", "payload": {"sku": "SAGE-GIFT"}}
+
+{"event_id": "ev_108", "event_type": "add_to_cart", "user_id": "u_06", "payload": {"sku": "SAGE-BARISTA", "price": 899.99}}
+{"event_id": "ev_109", "event_type": "purchase", "user_id": "u_06", "payload": {"sku": "SAGE-ORACLE", "price": 1150.50}}
+{"event_id": "ev_110", "event_type": "discount", "user_id": "u_06", "payload": {"code": "LOYALTY25", "price": -25}}
