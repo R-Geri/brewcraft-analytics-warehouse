@@ -14,6 +14,7 @@ End-to-end data ingestion, cleaning, dimensional modeling, and automated data qu
 │   ├── products.csv         # Product catalogue and unit prices
 │   ├── orders.csv           # Raw order line exports (mixed date formats & statuses)
 │   └── events.jsonl         # Storefront JSONL checkout & discount event stream
+├── requirements.txt         # Python dependencies (duckdb, pandas, jupyterlab)
 ├── revenue_pipeline.ipynb   # Exploratory profiling, Python event parser, DuckDB SQL transformations & tests
 └── README.md
 ```
