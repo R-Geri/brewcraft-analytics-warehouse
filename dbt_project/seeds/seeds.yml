@@ -1,0 +1,40 @@
+version: 2
+
+seeds:
+  - name: raw_customers
+    description: Raw CRM customer exports containing duplicate and historical records.
+    config:
+      column_types:
+        customer_id: varchar
+        name: varchar
+        email: varchar
+        country: varchar
+        signup_date: varchar
+        updated_at: varchar
+
+  - name: raw_orders
+    description: Raw order line exports with mixed date formats and order statuses.
+    config:
+      column_types:
+        order_id: varchar
+        customer_id: varchar
+        product_id: varchar
+        quantity: varchar
+        order_date: varchar
+        status: varchar
+
+  - name: raw_products
+    description: Raw product catalogue with unit retail prices.
+    config:
+      column_types:
+        product_id: varchar
+        name: varchar
+        category: varchar
+        price: varchar
+    columns:
+      - name: product_id
+        tests:
+          - unique
+          - not_null
+
+
