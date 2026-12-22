@@ -24,7 +24,7 @@ cleaned as (
     from source
     qualify row_number() over (
         partition by customer_id::integer
-        order by updated_at::timestamp desc
+        order by updated_at::timestamp desc nulls last
     ) = 1
 
 )

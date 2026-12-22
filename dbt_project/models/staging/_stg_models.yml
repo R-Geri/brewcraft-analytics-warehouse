@@ -1,0 +1,123 @@
+version: 2
+
+models:
+  - name: stg_customers
+    description: Staged customer data from the BrewCraft shop.
+    columns:
+      - name: customer_id
+        data_type: integer
+        description: Unique customer identifier.
+        data_tests:
+          - unique
+          - not_null
+
+      - name: name
+        data_type: varchar
+        description: Customer full name.
+
+      - name: email
+        data_type: varchar
+        description: Customer email address.
+
+      - name: country
+        data_type: varchar
+        description: Standardized country code of customer.
+        data_tests:
+          - accepted_values:
+              arguments: 
+                values: ['AT', 'CH', 'DE']
+
+      - name: signup_date
+        data_type: date
+        description: Date the customer registered.
+
+      - name: updated_at
+        data_type: timestamp
+        description: Timestamp of last record update.
+        data_tests:
+          - not_null:
+              config: 
+                severity: warn
+
+  - name: stg_orders
+    description: Staged order data from the BrewCraft shop.
+    columns:
+      - name: order_id
+        data_type: integer
+        description: Unique order identifier.
+        data_tests:
+          - unique
+          - not_null
+
+      - name: customer_id
+        data_type: integer
+        description: Foreign key referencing stg_customers.customer_id.
+        data_tests:
+          - not_null:
+              config:
+                severity: warn
+
+      - name: product_id
+        data_type: integer
+        description: Foreign key referencing stg_products.product_id.
+        data_tests:
+          - not_null:
+              config: 
+                severity: warn
+
+      - name: quantity
+        data_type: integer
+        description: Positive integer quantity ordered.
+        data_tests:
+          - not_null
+          - dbt_utils.expression_is_true:
+              arguments: 
+                expression: "> 0"
+
+      - name: order_date
+        data_type: date
+        description: Standardized order date (YYYY-MM-DD).
+        data_tests:
+          - not_null:
+              config: 
+                severity: warn
+
+      - name: status
+        data_type: varchar
+        description: "{{ doc('order_status') }}"
+        data_tests:
+          - accepted_values:
+              arguments: 
+                values: ['completed', 'cancelled', 'pending']
+
+  - name: stg_products
+    description: Staged product data from the BrewCraft shop.
+    columns:
+      - name: product_id
+        data_type: integer
+        description: Unique product identifier.
+        data_tests:
+          - unique
+          - not_null
+
+      - name: name
+        data_type: varchar
+        description: Product name.
+
+      - name: category
+        data_type: varchar
+        description: Product category.
+
+      - name: price
+        data_type: decimal(10,2)
+        description: Product unit retail price in EUR.
+        data_tests:
+          - not_null:
+              config:
+                severity: warn
+          - dbt_utils.expression_is_true:
+              arguments: 
+                expression: "> 0"
+              config:
+                severity: warn
+

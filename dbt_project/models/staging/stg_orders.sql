@@ -23,7 +23,7 @@ cleaned as (
     where clean_quantity > 0
     qualify row_number() over (
         partition by clean_order_id
-        order by clean_order_date desc
+        order by clean_order_date desc nulls last
     ) = 1
 
 )
