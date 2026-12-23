@@ -1,0 +1,202 @@
+version: 2
+
+models:
+  - name: fct_sales
+    description: Completed orders fact table extended with customer and product attributes from the BrewCraft shop.
+    columns:
+      - name: order_id
+        data_type: integer
+        description: Unique completed order identifier.
+        data_tests:
+          - unique
+          - not_null
+
+      - name: customer_id
+        data_type: integer
+        description: Foreign key referencing stg_customers.customer_id (nullable for guest checkouts).
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('stg_customers')
+                field: customer_id
+              config:
+                severity: warn
+
+      - name: customer_name
+        data_type: varchar
+        description: Customer full name, defaulting to 'Guest / Unattributed' when unlinked.
+        data_tests:
+          - not_null
+
+      - name: country
+        data_type: varchar
+        description: Standardized customer country code (AT, CH, DE) or 'Unknown' for unattributed orders.
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['AT', 'CH', 'DE', 'Unknown']
+
+      - name: product_id
+        data_type: integer
+        description: Foreign key referencing stg_products.product_id.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_products')
+                field: product_id
+
+      - name: product_name
+        data_type: varchar
+        description: Product name.
+        data_tests:
+          - not_null
+
+      - name: product_category
+        data_type: varchar
+        description: Product category.
+        data_tests:
+          - not_null
+
+      - name: quantity
+        data_type: integer
+        description: Positive integer quantity sold.
+        data_tests:
+          - not_null
+          - dbt_utils.expression_is_true:
+              arguments:
+                expression: "> 0"
+
+      - name: unit_price
+        data_type: decimal(10,2)
+        description: Positive unit retail price in EUR.
+        data_tests:
+          - not_null
+          - dbt_utils.expression_is_true:
+              arguments:
+                expression: "> 0"
+
+      - name: gross_revenue
+        data_type: decimal(10,2)
+        description: Line-level gross revenue in EUR (quantity * unit_price).
+        data_tests:
+          - not_null
+          - dbt_utils.expression_is_true:
+              arguments:
+                expression: "> 0"
+
+      - name: order_date
+        data_type: date
+        description: Standardized order date (YYYY-MM-DD).
+        data_tests:
+          - not_null
+
+      - name: status
+        data_type: varchar
+        description: Order status (filtered strictly to 'completed' in fct_sales).
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['completed']
+
+
+  - name: agg_country_revenue
+    description: Country-level revenue and order KPI rollup from completed BrewCraft shop sales.
+    columns:
+      - name: country
+        data_type: varchar
+        description: Standardized customer country code (AT, CH, DE) or 'Unknown'.
+        data_tests:
+          - unique
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['AT', 'CH', 'DE', 'Unknown']
+
+      - name: total_orders
+        data_type: bigint
+        description: Count of distinct completed orders per country.
+        data_tests:
+          - not_null
+          - dbt_utils.expression_is_true:
+              arguments:
+                expression: "> 0"
+
+      - name: unique_customers
+        data_type: bigint
+        description: Count of distinct attributed customers per country.
+        data_tests:
+          - not_null
+
+      - name: total_units_sold
+        data_type: hugeint
+        description: Total item units sold per country.
+        data_tests:
+          - not_null
+          - dbt_utils.expression_is_true:
+              arguments:
+                expression: "> 0"
+
+      - name: total_revenue
+        data_type: decimal(38,2)
+        description: Total gross revenue in EUR per country.
+        data_tests:
+          - not_null
+          - dbt_utils.expression_is_true:
+              arguments:
+                expression: "> 0"
+
+      - name: avg_order_value_eur
+        data_type: double
+        description: Average gross revenue per order line in EUR.
+        data_tests:
+          - not_null
+          - dbt_utils.expression_is_true:
+              arguments:
+                expression: "> 0"
+
+
+  - name: agg_top_revenue_customers_by_country
+    description: Top 2 highest-revenue attributed customers per DACH country.
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns:
+              - country
+              - customer_id
+    columns:
+      - name: country
+        data_type: varchar
+        description: Standardized customer country code (AT, CH, DE).
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['AT', 'CH', 'DE']
+
+      - name: customer_id
+        data_type: integer
+        description: Foreign key referencing stg_customers.customer_id.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_customers')
+                field: customer_id
+
+      - name: customer_name
+        data_type: varchar
+        description: Customer full name.
+        data_tests:
+          - not_null
+
+      - name: total_revenue
+        data_type: decimal(38,2)
+        description: Total gross revenue in EUR generated by the customer in that country.
+        data_tests:
+          - not_null
+          - dbt_utils.expression_is_true:
+              arguments:
+                expression: "> 0"

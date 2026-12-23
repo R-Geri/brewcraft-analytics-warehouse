@@ -28,7 +28,7 @@ final as (
         coalesce(customers.country, 'Unknown') as country,
         orders.product_id,
         products.name as product_name,
-        products.category as product_category,
+        coalesce(products.category, 'Uncategorized') as product_category,
         orders.quantity,
         products.price as unit_price,
         (orders.quantity * products.price)::decimal(10, 2) as gross_revenue,
